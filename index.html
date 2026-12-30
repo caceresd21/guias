@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f5c4a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mis Guías</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,sans-serif;background:#f2f4f3;color:#17211e;padding-bottom:110px}
+header{background:#0f5c4a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:19px;margin:0}
+main{max-width:640px;margin:auto;padding:10px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid #cbd5d1;background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer}
+.pri{background:#0f5c4a;color:#fff;border-color:#0f5c4a;font-weight:600}
+header button{background:transparent;color:#fff;border-color:#ffffff66;padding:6px 10px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tab{padding:8px 2px;font-size:13px;line-height:1.3}
+.tab b{display:block;font-size:20px}
+.tab.on{background:#17211e;color:#fff}
+.row{display:flex;gap:8px;margin-top:8px}
+.row>*{flex:1;min-width:0}
+input,select,textarea{width:100%;border:1px solid #cbd5d1;border-radius:10px;padding:10px;background:#fff}
+.card{background:#fff;border-radius:14px;padding:10px;margin-top:10px;border-left:6px solid #d97706}
+.card.debe{border-left-color:#c62828}.card.ok{border-left-color:#2e7d32;opacity:.8}
+.top{display:flex;gap:10px}
+.thumb{width:76px;height:76px;flex:none;border-radius:8px;object-fit:cover;background:#e4e9e7;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer}
+.info{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.info strong{font-size:16px}
+.muted{color:#5d6b66;font-size:13px}
+.late{color:#c62828;font-weight:700}
+.acts{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
+.acts button{font-size:14px;font-weight:600}
+.acts .no{border-color:#c62828;color:#c62828}
+.acts .yes{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.fab{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#f2f4f3ee;display:flex;gap:8px;justify-content:center}
+.fab button{padding:15px;font-size:17px;flex:1;max-width:300px}
+dialog{border:0;border-radius:16px;width:min(96vw,520px);max-height:92vh;padding:14px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:18px}
+label{display:block;font-size:13px;font-weight:600;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{padding:8px 11px;font-size:14px}
+.chips button.on{background:#0f5c4a;color:#fff;border-color:#0f5c4a}
+#prev img{max-width:100%;max-height:200px;border-radius:8px;display:block;margin:auto}
+.check{display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px;padding:8px 0;border-bottom:1px solid #eee}
+.check input{width:22px;height:22px;flex:none}
+#full{max-width:100%}
+#full img{width:100%;margin-top:8px}
+.aviso{background:#fff4d6;border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>📦 Mis Guías</h1><button id="bCopia">Copia de seguridad</button></header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div id="resumen" class="aviso" hidden></div>
+  <div class="row">
+    <input id="q" type="search" placeholder="Buscar nº, área, nota…">
+    <select id="fT" style="flex:0 0 42%"></select>
+  </div>
+  <div id="lista"></div>
+</main>
+<div class="fab">
+  <button class="pri" id="bSubir">➕ Subir guía</button>
+  <button id="bFondos">💰 Pedir fondos</button>
+</div>
+<input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+
+<dialog id="dForm">
+  <h2 id="fTit"></h2>
+  <div id="prev"></div>
+  <label class="check" id="juntasL" hidden><input type="checkbox" id="juntas"> Todas estas fotos son de la misma guía</label>
+  <label>Transporte</label><div class="chips" id="cTrans"></div>
+  <input id="otroT" placeholder="¿Cuál?" hidden>
+  <label>Viene de</label><div class="chips" id="cOrig"></div>
+  <label>Pago</label><div class="chips" id="cPago"></div>
+  <label>¿Ya se recogió?</label><div class="chips" id="cRec"></div>
+  <div class="row">
+    <div><label>Monto Bs</label><input id="monto" inputmode="decimal" placeholder="0"></div>
+    <div><label>Nº de guía</label><input id="num"></div>
+  </div>
+  <label>Área que la envió</label><input id="area" list="areas" placeholder="Ej: Almacén"><datalist id="areas"></datalist>
+  <label>Nota</label><textarea id="nota" rows="2"></textarea>
+  <div class="row"><button id="bCancel">Cancelar</button><button class="pri" id="bGuardar">Guardar</button></div>
+  <button id="bBorrar" style="width:100%;margin-top:8px;color:#c62828">Eliminar guía</button>
+</dialog>
+
+<dialog id="dVer"><button id="bCerrarVer" style="width:100%">Cerrar</button><div id="full"></div></dialog>
+
+<dialog id="dFondos">
+  <h2>Pedir fondos</h2>
+  <div id="fLista"></div>
+  <p><strong id="fTotal"></strong></p>
+  <div class="row"><button id="bCerrarF">Cancelar</button><button class="pri" id="bEnviar">Enviar por WhatsApp</button></div>
+</dialog>
+
+<dialog id="dCopia">
+  <h2>Copia de seguridad</h2>
+  <p class="muted">Tus guías están solo en este equipo. Si borras los datos del navegador o pierdes el celular, se pierden. Guarda una copia cada semana. La copia contiene tus fotos: no la compartas.</p>
+  <p class="muted" id="ultima"></p>
+  <button class="pri" id="bExp" style="width:100%">⬇️ Guardar copia</button>
+  <button id="bImp" style="width:100%;margin-top:8px">⬆️ Restaurar una copia</button>
+  <button id="bCerrarC" style="width:100%;margin-top:8px">Cerrar</button>
+</dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const TRANS=["Vaca Diez","Pando","Yungueña","BoA","TAM","Otro"];
+const ORIG=["La Paz","El Alto","Santa Cruz","Otro"];
+const PAGO={porpagar:"Por pagar",fondo:"Fondo pedido",pagado:"Pagado",nada:"Solo recoger"};
+let db,items=[],tab="pend",form={},cola=[],editando=null,urls=[],urlsDlg=[];
+
+const abrirDB=()=>new Promise((ok,no)=>{const r=indexedDB.open("guias",1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore("items",{keyPath:"id"});r.result.createObjectStore("compartidos",{autoIncrement:true})};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(store,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));
+  t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)});
+async function guardar(it){
+  try{await tx("items","readwrite",s=>s.put(it))}
+  catch(e){alert("No se pudo guardar. Revisa el espacio libre del celular.");throw e}
+}
+async function cargar(){items=await tx("items","readonly",s=>s.getAll());pintar()}
+
+function el(tag,props={},...hijos){const e=document.createElement(tag);Object.assign(e,props);e.append(...hijos);return e}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const bs=n=>"Bs "+n.toLocaleString("es-BO",{maximumFractionDigits:2});
+const debe=i=>i.pago==="porpagar"||i.pago==="fondo";
+const dias=i=>{const h=new Date().setHours(0,0,0,0),f=new Date(i.fecha).setHours(0,0,0,0);return Math.round((h-f)/864e5)};
+const filtros={pend:i=>!i.recogido,pagar:debe,listo:i=>i.recogido&&!debe(i),todas:()=>true};
+
+function pintar(){
+  urls.forEach(URL.revokeObjectURL);urls=[];
+  const nombres={pend:"Por recoger",pagar:"Por pagar",listo:"Completas",todas:"Todas"};
+  $("tabs").replaceChildren(...Object.keys(nombres).map(k=>el("button",{className:"tab"+(tab===k?" on":""),onclick:()=>{tab=k;pintar()}},
+    el("b",{textContent:items.filter(filtros[k]).length}),nombres[k])));
+  const deuda=items.filter(debe),total=deuda.reduce((a,i)=>a+(i.monto||0),0),sin=deuda.filter(i=>!i.monto).length;
+  $("resumen").hidden=!deuda.length;
+  $("resumen").textContent="Debes pagar "+bs(total)+(sin?" (+ "+sin+" sin monto)":"");
+  const sel=$("fT").value,trans=[...new Set(items.map(i=>i.trans).filter(Boolean))].sort();
+  $("fT").replaceChildren(new Option("Todo transporte",""),...trans.map(t=>new Option(t,t)));
+  $("fT").value=trans.includes(sel)?sel:"";
+  $("areas").replaceChildren(...[...new Set(items.map(i=>i.area).filter(Boolean))].map(a=>new Option(a)));
+  const q=$("q").value.trim().toLowerCase();
+  const ver=items.filter(filtros[tab])
+    .filter(i=>!$("fT").value||i.trans===$("fT").value)
+    .filter(i=>!q||[i.num,i.area,i.nota,i.trans,i.origen].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>tab==="listo"||tab==="todas"?b.fecha-a.fecha:a.fecha-b.fecha);
+  $("lista").replaceChildren(...(ver.length?ver.map(tarjeta):[el("p",{className:"muted",style:"text-align:center;margin-top:30px",textContent:items.length?"Nada por aquí 👍":"Toca «Subir guía» para empezar."})]));
+}
+
+function miniatura(f){
+  if(!f||!f.type.startsWith("image/"))return el("div",{className:"thumb",textContent:"PDF"});
+  const u=URL.createObjectURL(f);urls.push(u);return el("img",{className:"thumb",src:u,alt:"Foto de la guía"});
+}
+function tarjeta(i){
+  const d=dias(i),m=miniatura(i.archivos[0]);m.onclick=()=>verFotos(i);
+  const cuando=d<=0?"hoy":d===1?"ayer":"hace "+d+" días";
+  const cambiar=async c=>{await guardar({...i,...c});cargar()};
+  const bP=el("button",{className:debe(i)?"no":"yes",textContent:(debe(i)?"⬜ ":"✅ ")+PAGO[i.pago],
+    onclick:()=>{ if(debe(i))cambiar({pago:"pagado",antes:i.pago}); else if(i.pago==="pagado")cambiar({pago:i.antes||"porpagar"}); else abrirEditar(i)}});
+  const bR=el("button",{className:i.recogido?"yes":"",textContent:i.recogido?"✅ Recogido":"⬜ Recogido",onclick:()=>cambiar({recogido:!i.recogido})});
+  return el("div",{className:"card"+(debe(i)?" debe":i.recogido?" ok":"")},
+    el("div",{className:"top"},m,el("div",{className:"info"},
+      el("strong",{textContent:(i.trans||"Sin transporte")+(i.monto?" · "+bs(i.monto):"")}),
+      el("div",{textContent:[i.origen,i.area,i.num&&"Nº "+i.num].filter(Boolean).join(" · ")}),
+      el("div",{textContent:i.nota||""}),
+      el("div",{className:!i.recogido&&d>=3?"late":"muted",textContent:"Subida "+cuando+(i.archivos.length>1?" · "+i.archivos.length+" archivos":"")}))),
+    el("div",{className:"acts"},bP,bR,el("button",{textContent:"✏️",ariaLabel:"Editar",onclick:()=>abrirEditar(i)})));
+}
+
+function verFotos(i){
+  urlsDlg.forEach(URL.revokeObjectURL);urlsDlg=[];
+  $("full").replaceChildren(...i.archivos.map(f=>{const u=URL.createObjectURL(f);urlsDlg.push(u);
+    return f.type.startsWith("image/")?el("img",{src:u}):el("p",{},el("a",{href:u,download:"guia.pdf",textContent:"📄 Abrir PDF"}))}));
+  $("dVer").showModal();
+}
+
+function chips(id,opciones,campo){
+  $(id).replaceChildren(...opciones.map(([v,t])=>el("button",{type:"button",className:form[campo]===v?"on":"",textContent:t,
+    onclick:()=>{form[campo]=v;pintarChips()}})));
+}
+function pintarChips(){
+  chips("cTrans",TRANS.map(t=>[t,t]),"trans");chips("cOrig",ORIG.map(t=>[t,t]),"origen");
+  chips("cPago",Object.entries(PAGO),"pago");chips("cRec",[[false,"Todavía no"],[true,"Sí"]],"recogido");
+  $("otroT").hidden=form.trans!=="Otro";
+}
+function llenar(i,titulo){
+  form={trans:i.trans&&!TRANS.includes(i.trans)?"Otro":i.trans||"",origen:i.origen||"",pago:i.pago||"porpagar",recogido:!!i.recogido,archivos:i.archivos};
+  $("otroT").value=form.trans==="Otro"&&i.trans!=="Otro"?i.trans:"";
+  $("monto").value=i.monto||"";$("num").value=i.num||"";$("area").value=i.area||"";$("nota").value=i.nota||"";
+  $("fTit").textContent=titulo;
+  urlsDlg.forEach(URL.revokeObjectURL);urlsDlg=[];
+  const f=i.archivos[0];
+  if(f.type.startsWith("image/")){const u=URL.createObjectURL(f);urlsDlg.push(u);$("prev").replaceChildren(el("img",{src:u}))}
+  else $("prev").replaceChildren(el("p",{textContent:"📄 Documento PDF"}));
+  pintarChips();
+  if(!$("dForm").open)$("dForm").showModal();
+  $("dForm").scrollTop=0;
+}
+function abrirEditar(i){editando=i;$("bBorrar").hidden=false;$("juntasL").hidden=true;llenar(i,"Editar guía")}
+function siguiente(){
+  if(!cola.length){if($("dForm").open)$("dForm").close();cargar();return}
+  editando=null;$("bBorrar").hidden=true;$("juntas").checked=false;$("juntasL").hidden=cola.length<2;
+  llenar({archivos:[cola[0].archivo],nota:cola[0].nota},cola.length>1?"Nueva guía (quedan "+cola.length+")":"Nueva guía");
+}
+
+async function huella(f){
+  if(!crypto.subtle)return "";
+  const h=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());
+  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function reducir(f){
+  if(!f.type.startsWith("image/"))return f;
+  try{
+    const b=await createImageBitmap(f),k=Math.min(1,1800/Math.max(b.width,b.height));
+    const c=el("canvas",{width:Math.round(b.width*k),height:Math.round(b.height*k)}),x=c.getContext("2d");
+    x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);
+    const r=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.82));
+    return r&&r.size<f.size?r:f;
+  }catch{return f}
+}
+async function recibir(archivos,nota=""){
+  for(const f of archivos){
+    const h=await huella(f);
+    const repetida=h&&(items.some(i=>(i.huellas||[]).includes(h))||cola.some(c=>c.huella===h));
+    if(repetida&&!confirm("⚠️ Este archivo ya lo subiste antes. ¿Subirlo otra vez?"))continue;
+    cola.push({archivo:await reducir(f),huella:h,nota});
+  }
+  if(cola.length)siguiente();
+}
+
+$("bSubir").onclick=()=>$("file").click();
+$("file").onchange=async e=>{const f=[...e.target.files];e.target.value="";await recibir(f)};
+$("bGuardar").onclick=async()=>{
+  const txt=$("monto").value.trim().replace(/\s/g,"");
+  const monto=txt?Number(txt.includes(",")?txt.replace(/\./g,"").replace(",","."):txt):0;
+  if(!isFinite(monto)||monto<0){alert("Revisa el monto, solo números.");return}
+  const num=$("num").value.trim();
+  if(num&&items.some(i=>i.num===num&&i.id!==editando?.id)&&!confirm("⚠️ Ya hay una guía con el Nº "+num+". ¿Guardar igual?"))return;
+  const juntas=!editando&&$("juntas").checked;
+  const usados=editando?[]:cola.slice(0,juntas?cola.length:1);
+  const it={id:editando?.id||uid(),fecha:editando?.fecha||Date.now(),antes:editando?.antes,
+    trans:form.trans==="Otro"?$("otroT").value.trim()||"Otro":form.trans,origen:form.origen,pago:form.pago,recogido:form.recogido,
+    monto,num,area:$("area").value.trim(),nota:$("nota").value.trim(),
+    archivos:editando?editando.archivos:usados.map(c=>c.archivo),
+    huellas:editando?editando.huellas:usados.map(c=>c.huella).filter(Boolean)};
+  $("bGuardar").disabled=true;
+  try{await guardar(it);cola.splice(0,usados.length);items=await tx("items","readonly",s=>s.getAll());siguiente()}
+  finally{$("bGuardar").disabled=false}
+};
+const cancelar=()=>{cola=[];$("dForm").close();cargar()};
+$("bCancel").onclick=cancelar;
+$("dForm").addEventListener("cancel",()=>{cola=[]});
+$("bBorrar").onclick=async()=>{if(confirm("¿Eliminar esta guía y su foto?")){await tx("items","readwrite",s=>s.delete(editando.id));$("dForm").close();cargar()}};
+$("bCerrarVer").onclick=()=>$("dVer").close();
+$("q").oninput=pintar;$("fT").onchange=pintar;
+
+let marcadas=[];
+function totalFondos(){
+  const s=marcadas.filter(m=>m.c.checked).map(m=>m.i);
+  $("fTotal").textContent="Total: "+bs(s.reduce((a,i)=>a+(i.monto||0),0))+(s.some(i=>!i.monto)?" (hay guías sin monto)":"");
+}
+$("bFondos").onclick=()=>{
+  const d=items.filter(debe).sort((a,b)=>a.fecha-b.fecha);
+  if(!d.length){alert("No tienes guías por pagar 👍");return}
+  marcadas=d.map(i=>({i,c:el("input",{type:"checkbox",checked:i.pago==="porpagar",onchange:totalFondos})}));
+  $("fLista").replaceChildren(...marcadas.map(({i,c})=>el("label",{className:"check"},c,
+    [i.trans||"Sin transporte",i.num&&"Nº "+i.num,i.area,i.monto?bs(i.monto):"sin monto",i.pago==="fondo"&&"(ya pedido)"].filter(Boolean).join(" · "))));
+  totalFondos();$("dFondos").showModal();
+};
+$("bCerrarF").onclick=()=>$("dFondos").close();
+$("bEnviar").onclick=async()=>{
+  const s=marcadas.filter(m=>m.c.checked).map(m=>m.i);
+  if(!s.length){alert("Marca al menos una guía.");return}
+  const texto="Solicito fondos para pagar estas guías:\n\n"+s.map((i,n)=>(n+1)+". "+[i.trans,i.num&&"Guía "+i.num,i.origen&&"de "+i.origen,i.area,i.monto?bs(i.monto):"monto por confirmar"].filter(Boolean).join(" - ")).join("\n")
+    +"\n\nTOTAL: "+bs(s.reduce((a,i)=>a+(i.monto||0),0))+(s.some(i=>!i.monto)?" (faltan montos)":"");
+  if(navigator.share){try{await navigator.share({text:texto})}catch{return}}
+  else window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank","noopener");
+  if(confirm("¿Se envió? Las marco como «Fondo pedido».")){for(const i of s)await guardar({...i,pago:"fondo"});$("dFondos").close();cargar()}
+};
+
+const aTexto=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+function aBlob(u){const[c,d]=u.split(","),b=atob(d),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:c.slice(5).split(";")[0]})}
+function verUltima(){let u;try{u=localStorage.getItem("copia")}catch{}$("ultima").textContent=u?"Última copia: "+new Date(+u).toLocaleDateString("es-BO"):"Todavía no guardaste ninguna copia."}
+$("bCopia").onclick=()=>{verUltima();$("dCopia").showModal()};
+$("bCerrarC").onclick=()=>$("dCopia").close();
+$("bExp").onclick=async()=>{
+  const datos=[];
+  for(const i of items)datos.push({...i,archivos:await Promise.all(i.archivos.map(aTexto))});
+  const u=URL.createObjectURL(new Blob([JSON.stringify(datos)],{type:"application/json"}));
+  el("a",{href:u,download:"guias-copia-"+new Date().toLocaleDateString("sv")+".json"}).click();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+  try{localStorage.setItem("copia",Date.now())}catch{}verUltima();
+};
+$("bImp").onclick=()=>$("imp").click();
+$("imp").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const datos=JSON.parse(await f.text());let n=0;
+    for(const i of datos){
+      if(!i.id||!Array.isArray(i.archivos)||!(i.pago in PAGO))throw 0;
+      if(items.some(x=>x.id===i.id))continue;
+      await guardar({...i,monto:Number(i.monto)||0,archivos:i.archivos.map(aBlob)});n++;
+    }
+    await cargar();alert("Se restauraron "+n+" guías.");
+  }catch{await cargar();alert("Ese archivo no es una copia válida.")}
+};
+
+async function revisarCompartidos(){
+  const todos=await tx("compartidos","readonly",s=>s.getAll());
+  if(!todos.length)return;
+  await tx("compartidos","readwrite",s=>s.clear());
+  for(const c of todos)await recibir(c.archivos,c.nota);
+}
+(async()=>{
+  db=await abrirDB();await cargar();await revisarCompartidos();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("dForm").open)cargar()});
+  if(location.search)history.replaceState(null,"",location.pathname);
+  if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+  navigator.storage?.persist?.();
+})().catch(()=>{$("lista").textContent="Este navegador no permite guardar datos. Ábrelo en Chrome o Safari, sin modo incógnito."});
+</script>
+</body>
+</html>
